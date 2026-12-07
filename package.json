@@ -99,30 +99,30 @@
   "dependencies": {
     "next-themes": "^0.4.6",
     "qrcode": "^1.5.4",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@babel/plugin-transform-nullish-coalescing-operator": "^8.0.1",
-    "@playwright/test": "^1.63.0",
-    "@swc/core": "^1.16.13",
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "^26.6.4",
+    "@babel/plugin-transform-nullish-coalescing-operator": "^8.1.5",
+    "@playwright/test": "^1.65.2",
+    "@swc/core": "^1.16.30",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "axe-core": "^4.13.0",
+    "axe-core": "^4.14.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.0",
-    "next": "16.3.8",
-    "oxfmt": "^0.71.0",
-    "oxlint": "^1.86.0",
-    "postcss": "^8.5.28",
-    "tailwindcss": "^4.3.3",
-    "tsdown": "^0.23.0",
+    "lint-staged": "^17.7.0",
+    "next": "16.5.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "tsdown": "^0.23.8",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "next": "^16.0.0",
@@ -139,5 +139,5 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "packageManager": "pnpm@11.21.0"
+  "packageManager": "pnpm@12.26.0"
 }

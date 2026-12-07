@@ -1,4 +1,4 @@
-# pnpm 11 requires every dependency with an install script to be allowed
+# pnpm 11+ requires every dependency with an install script to be allowed
 # explicitly, and reads that setting only from this file — not package.json or
 # .npmrc. Both of these fetch or compile a native binary and both are needed:
 # sharp backs next/image optimisation, @swc/core backs the React Compiler.
@@ -6,6 +6,11 @@
 # `packages` is here for pnpm 9, which Vercel still selects: it treats the mere
 # presence of this file as a workspace declaration and fails the install with
 # "packages field missing or empty" when the key is absent.
+#
+# pnpm 12 also writes a second YAML document at the top of pnpm-lock.yaml to
+# pin itself, and pnpm 9 rejects that lockfile outright. A Vercel deployment
+# therefore has to install with the pinned version: set
+# ENABLE_EXPERIMENTAL_COREPACK=1 in the project's environment.
 packages:
   - .
 allowBuilds:

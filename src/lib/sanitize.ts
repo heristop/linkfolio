@@ -48,7 +48,7 @@ const CSS_VALUE_UNSAFE = /[;{}<>@\\]/;
  * `</script>` would otherwise close the tag and execute what follows.
  */
 export function escapeJsonLd(json: string): string {
-  return json.replace(JSON_UNSAFE, (char) => JSON_ESCAPES[char] ?? char);
+  return json.replaceAll(JSON_UNSAFE, (char) => JSON_ESCAPES[char] ?? char);
 }
 
 /**
