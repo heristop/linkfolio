@@ -12,13 +12,15 @@ const Footer: React.FC<FooterProps> = ({ children }) => {
         href="https://github.com/heristop/linkfolio"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Linkfolio on GitHub"
       >
         <div className="relative w-10 h-10">
           <Image
             src={linkfolioIcon}
-            alt="Linkfolio Logo"
-            title="Linkfolio Logo"
+            // The link is named by its content, so the visible caption stays
+            // part of its accessible name (WCAG 2.5.3); the destination goes
+            // in the alt text rather than an aria-label that would replace it.
+            alt="Linkfolio on GitHub"
+            title="Linkfolio on GitHub"
             fill
             sizes="40px"
             className="object-contain"
