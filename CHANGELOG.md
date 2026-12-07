@@ -12,6 +12,41 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 > from the versions actually published, so headings below follow the npm
 > versions. See [Release tagging](#release-tagging).
 
+## [3.2.2] - 2026-12-07
+
+A maintenance release: dependencies, one accessibility fix, and a visual test
+suite that no longer flakes. No config change is required to use the package.
+A fork deployed on Vercel needs one environment variable; see **Changed**.
+
+### Fixed
+
+- **The footer link's accessible name includes its visible caption.** It was
+  labelled "Linkfolio on GitHub" through `aria-label`, which replaced the
+  "Made by heristop" text (or your own `defaultContent`) instead of including
+  it, so speech-input users could not activate it by saying what they saw
+  (WCAG 2.5.3, flagged by axe-core 4.14). The link is now named by its content,
+  with the destination carried by the logo's alt text.
+- **The WebKit visual baselines settle deterministically.** The reveal wait
+  now happens at the bottom of the page and re-issues the scroll until every
+  card is revealed, and each colour scheme is captured from a fresh load rather
+  than by re-theming a loaded page, which made WebKit fetch a different
+  `srcset` candidate and record one of two renders at random.
+- **The end-to-end suite no longer flakes under load.** The bento helper
+  retries the demo panel's opening click until the button reports itself
+  expanded, since the page loads on `domcontentloaded` and the click could land
+  before hydration. Fixed pauses before measuring opacity, a press transform or
+  axe contrast are replaced by waiting for the entrance to actually finish.
+
+### Changed
+
+- **Dependencies updated**, notably Next.js 16.5.0, React 19.3.1 and
+  Playwright 1.65. Peer ranges are unchanged.
+- **pnpm 12.26.0 is the pinned package manager.** pnpm 12 adds a second YAML
+  document to `pnpm-lock.yaml` that pnpm 9 cannot read, and Vercel installs with
+  pnpm 9 by default. A fork deployed there should set
+  `ENABLE_EXPERIMENTAL_COREPACK=1` in the project's environment so the pinned
+  version is used.
+
 ## [3.2.1] - 2026-10-05
 
 A follow-up to the 3.2.0 loading fix for the classic layout. No config change
@@ -333,6 +368,7 @@ above can be trusted:
 Tagging `3.0.0` on the release commit, with `package.json` matching, brings the
 two back into step.
 
+[3.2.2]: https://github.com/heristop/linkfolio/compare/3.2.1...3.2.2
 [3.2.1]: https://github.com/heristop/linkfolio/compare/3.2.0...3.2.1
 [3.2.0]: https://github.com/heristop/linkfolio/compare/3.1.1...3.2.0
 [3.1.1]: https://github.com/heristop/linkfolio/compare/3.1.0...3.1.1
