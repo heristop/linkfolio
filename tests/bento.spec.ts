@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { join } from "node:path";
+import { waitForEntrance } from "./settle";
 
 const axePath = join(process.cwd(), "node_modules/axe-core/axe.min.js");
 
@@ -10,7 +11,23 @@ const axePath = join(process.cwd(), "node_modules/axe-core/axe.min.js");
  * and every measurement below is taken on the card underneath.
  */
 async function selectLayout(page: Page, layout: "classic" | "bento") {
-  await page.getByRole("button", { name: "Tweak" }).click();
+  // Pages here load on `domcontentloaded`, so the toggle can be clicked before
+  // hydration has attached its handler: the click is swallowed and the panel
+  // never opens. Retry until the button reports itself expanded, clicking only
+  // while it is still closed so a late retry cannot toggle it shut again.
+  // Located by what it controls: its label flips to "Close" once open.
+  const toggle = page.locator('button[aria-controls="tweak-panel"]');
+
+  await expect(async () => {
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+      await toggle.click();
+    }
+
+    await expect(toggle).toHaveAttribute("aria-expanded", "true", {
+      timeout: 1000,
+    });
+  }).toPass();
+
   // The panel unfurls over ~220ms; clicking a control mid-animation is a race
   // that only shows up under parallel load.
   await expect(page.locator("#tweak-panel")).toHaveCSS("opacity", "1");
@@ -256,7 +273,7 @@ test.describe("bento layout", () => {
     await selectLayout(page, "bento");
     // Cards fade in; a half-faded colour blends with the background and
     // reports contrast failures that do not exist once the page settles.
-    await page.waitForTimeout(2500);
+    await waitForEntrance(page);
     await page.addScriptTag({ path: axePath });
 
     const violations = await page.evaluate(async () => {

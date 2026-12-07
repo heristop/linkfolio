@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { waitForEntrance } from "./settle";
 
 /**
  * The production CSS is minified, so a token authored as `140ms` is served as
@@ -92,7 +93,7 @@ test.describe("content availability", () => {
     // revealed at load and the sample below would be empty — the test would
     // pass without having checked anything. Bring them into view first.
     await page.locator(".lf-links").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1200);
+    await waitForEntrance(page);
 
     // Assert on what the observer actually revealed rather than on a viewport
     // band: a phone-sized viewport can leave no card fully inside the band,
@@ -113,7 +114,7 @@ test.describe("content availability", () => {
     // The link page lives at /demo; / is the landing page, where the component
     // appears as a short preview with nothing below the fold.
     await page.goto("/demo");
-    await page.waitForTimeout(600);
+    await waitForEntrance(page);
 
     const hiddenAtLoad = await page
       .locator(".network")
@@ -124,10 +125,15 @@ test.describe("content availability", () => {
 
     expect(hiddenAtLoad).toBeGreaterThan(0);
 
+    // Instant, not the page's smooth scrolling: mid-glide nothing is in view
+    // or animating yet, so the entrance wait below would return at once.
     await page.evaluate(() =>
-      globalThis.scrollTo(0, document.body.scrollHeight),
+      globalThis.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: "instant",
+      }),
     );
-    await page.waitForTimeout(1200);
+    await waitForEntrance(page);
 
     const stillHidden = await page
       .locator(".network")
@@ -303,6 +309,9 @@ test.describe("pointer semantics", () => {
   }) => {
     test.skip(!!isMobile, "needs a fine pointer");
     await page.goto(DEMO);
+    // The entrance animates the same transform; pressing mid-reveal would
+    // read the reveal's scale instead of the press.
+    await waitForEntrance(page);
 
     const card = page.locator(".network").first();
     const box = await card.boundingBox();
@@ -310,22 +319,28 @@ test.describe("pointer semantics", () => {
 
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
-    await page.waitForTimeout(400);
-    const pressed = await card.evaluate((el) => getComputedStyle(el).transform);
+
+    // Polled rather than read after a pause: the press transition can start
+    // late under load. The x-scale is read out of the matrix rather than
+    // matching the literal token: hover raises the card at the same time, so
+    // the two transforms compose and the serialised string is engine-specific.
+    await expect
+      .poll(async () => {
+        const pressed = await card.evaluate(
+          (el) => getComputedStyle(el).transform,
+        );
+
+        if (pressed === "none") return 1;
+
+        return Number.parseFloat(
+          pressed.replace(/^matrix\(/, "").split(",")[0],
+        );
+      })
+      .toBeLessThan(1);
 
     // Drag away before releasing so the link never navigates.
     await page.mouse.move(1, 1);
     await page.mouse.up();
-
-    // Read the x-scale out of the matrix rather than matching the literal
-    // token: hover raises the card at the same time, so the two transforms
-    // compose and the serialised string is engine-specific.
-    const scale = Number.parseFloat(
-      pressed.replace(/^matrix\(/, "").split(",")[0],
-    );
-
-    expect(pressed).not.toBe("none");
-    expect(scale).toBeLessThan(1);
   });
 
   test("interactive surfaces suppress the native tap highlight", async ({
@@ -627,7 +642,7 @@ test.describe("reduced motion", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(DEMO);
-    await page.waitForTimeout(600);
+    await waitForEntrance(page);
 
     // Scroll-gated reveal still applies under reduced motion — opacity is not
     // movement, and the gate lives behind `scripting: enabled` rather than a
