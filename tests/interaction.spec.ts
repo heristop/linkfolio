@@ -317,6 +317,15 @@ test.describe("pointer semantics", () => {
     const box = await card.boundingBox();
     if (!box) throw new Error(".network has no box");
 
+    // Released in place with the click cancelled, rather than dragged away
+    // first: moving off a held link starts a native drag in WebKit on Linux,
+    // which blocks further input until the test times out.
+    await page.evaluate(() =>
+      document.addEventListener("click", (event) => event.preventDefault(), {
+        capture: true,
+      }),
+    );
+
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
 
@@ -338,8 +347,6 @@ test.describe("pointer semantics", () => {
       })
       .toBeLessThan(1);
 
-    // Drag away before releasing so the link never navigates.
-    await page.mouse.move(1, 1);
     await page.mouse.up();
   });
 
